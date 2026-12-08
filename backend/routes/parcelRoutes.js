@@ -13,7 +13,7 @@ const FLOW = ['booked', 'in-transit', 'out-for-delivery', 'delivered'];
 
 router.post('/', authGuard, authorize('customer'), validateParcel, async (req, res, next) => {
   try {
-    const { originHubId, destinationCity, weightKg, serviceType = 'standard' } = req.body;
+    const { originHubId, destinationCity, weightKg, serviceType = 'standard', receiverName } = req.body;
     const hub = await Hub.findById(originHubId);
     if (!hub || !hub.isOperational) {
       return res.status(400).json({ success: false, message: 'Origin hub does not exist or is not operational' });
@@ -27,6 +27,7 @@ router.post('/', authGuard, authorize('customer'), validateParcel, async (req, r
       trackingId: `SP${Date.now()}${crypto.randomInt(1000, 10000)}`,
       customerId: req.user.id,
       originHubId,
+      ...(receiverName ? { receiverName: receiverName.trim() } : {}),
       destinationCity: destinationCity.trim(),
       weightKg,
       serviceType,
@@ -38,6 +39,19 @@ router.post('/', authGuard, authorize('customer'), validateParcel, async (req, r
       customerEmail: customer.email,
     });
     return res.status(201).json({ success: true, parcel });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.get('/', authGuard, authorize('agent'), async (req, res, next) => {
+  try {
+    const parcels = await Parcel.find()
+      .sort({ createdAt: -1 })
+      .populate('customerId', 'name')
+      .populate('originHubId', 'name city')
+      .lean();
+    return res.status(200).json({ success: true, parcels });
   } catch (error) {
     return next(error);
   }

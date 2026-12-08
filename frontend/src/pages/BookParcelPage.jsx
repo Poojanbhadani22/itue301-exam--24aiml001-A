@@ -5,7 +5,13 @@ import { useAuth } from '../context/useAuth'
 export default function BookParcelPage() {
   const { token, logout } = useAuth()
   const [hubs, setHubs] = useState([])
-  const [form, setForm] = useState({ originHubId: '', destinationCity: '', weightKg: '', serviceType: 'standard' })
+  const [form, setForm] = useState({
+    originHubId: '',
+    receiverName: '',
+    destinationCity: '',
+    weightKg: '',
+    serviceType: 'standard',
+  })
   const [loadingHubs, setLoadingHubs] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
@@ -38,10 +44,14 @@ export default function BookParcelPage() {
       const data = await apiRequest('/parcels', {
         method: 'POST',
         token,
-        body: JSON.stringify({ ...form, weightKg: Number(form.weightKg) }),
+        body: JSON.stringify({
+          ...form,
+          receiverName: form.receiverName.trim() || undefined,
+          weightKg: Number(form.weightKg),
+        }),
       })
       setTrackingId(data.parcel.trackingId)
-      setForm({ ...form, destinationCity: '', weightKg: '' })
+      setForm({ ...form, receiverName: '', destinationCity: '', weightKg: '' })
     } catch (requestError) {
       if (requestError.status === 401) logout()
       setError(requestError.message)
@@ -63,6 +73,10 @@ export default function BookParcelPage() {
               <option value="">{loadingHubs ? 'Loading hubs…' : 'Select an operational hub'}</option>
               {hubs.filter((hub) => hub.isOperational).map((hub) => <option key={hub._id} value={hub._id}>{hub.name} · {hub.city}</option>)}
             </select>
+          </div>
+          <div className="field full">
+            <label htmlFor="receiverName">Receiver name (optional)</label>
+            <input id="receiverName" name="receiverName" value={form.receiverName} onChange={update} maxLength="80" placeholder="Who will receive this parcel?" />
           </div>
           <div className="field">
             <label htmlFor="destinationCity">Destination city</label>

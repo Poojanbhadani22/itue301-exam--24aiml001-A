@@ -1,6 +1,6 @@
 module.exports = function validateParcel(req, res, next) {
   const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
-  const { destinationCity, weightKg, serviceType, originHubId } = body;
+  const { destinationCity, weightKg, serviceType, originHubId, receiverName } = body;
 
   if (typeof destinationCity !== 'string' || !destinationCity.trim()) {
     return res.status(400).json({ success: false, message: 'destinationCity is required' });
@@ -16,6 +16,9 @@ module.exports = function validateParcel(req, res, next) {
   }
   if (typeof originHubId !== 'string' || !originHubId.trim()) {
     return res.status(400).json({ success: false, message: 'originHubId is required' });
+  }
+  if (receiverName !== undefined && (typeof receiverName !== 'string' || !receiverName.trim())) {
+    return res.status(400).json({ success: false, message: 'receiverName must be a non-empty string when provided' });
   }
   if (!/^[a-f\d]{24}$/i.test(originHubId)) {
     return res.status(400).json({ success: false, message: 'originHubId must be a valid ID' });

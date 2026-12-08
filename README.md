@@ -42,11 +42,16 @@ All routes are prefixed with `/api/v1`.
 | GET | `/hubs` | Public; 60-second cache |
 | PATCH | `/hubs/:id` | Agent |
 | POST | `/parcels` | Customer |
+| GET | `/parcels` | Agent; lists parcels with sender name and origin hub |
 | GET | `/parcels/my` | Customer |
 | PATCH | `/parcels/:id/cancel` | Owning customer |
 | PATCH | `/parcels/:id/status` | Agent |
 
-Protected API calls use `Authorization: Bearer <token>`. Parcel charges are calculated by the backend using `round((₹50 + ₹20 × weightKg) × (express ? 1.5 : 1))`. A notification listener simulates an SMS asynchronously after a parcel is booked.
+Protected API calls use `Authorization: Bearer <token>`. Agents can list parcels and advance each parcel by one delivery step at a time. New bookings may include an optional `receiverName`; older parcels without it display “Not provided”. Parcel charges are calculated by the backend using `round((₹50 + ₹20 × weightKg) × (express ? 1.5 : 1))`. A notification listener simulates an SMS asynchronously after a parcel is booked.
+
+### Agent parcel management
+
+Sign in with an agent account and open **Agent tools**. Search by tracking ID, select a parcel to view its sender, receiver (when provided), destination, origin hub, and current status, then use **Update status** to advance one allowed step. Agents see parcels from `GET /api/v1/parcels`; the server only returns the sender name and origin-hub name/city. Customers cannot access this endpoint or update parcel status. Customer tracking remains available at `GET /api/v1/parcels/my`.
 
 ### Richardson Maturity Model
 
