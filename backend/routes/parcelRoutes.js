@@ -77,11 +77,14 @@ router.patch('/:id/status', authGuard, authorize('agent'), async (req, res, next
     const parcel = await Parcel.findById(req.params.id);
     if (!parcel) return res.status(404).json({ success: false, message: 'Parcel not found' });
     const currentIndex = FLOW.indexOf(parcel.status);
-    const nextIndex = FLOW.indexOf(req.body.status);
+    const requestedStatus = req.body && typeof req.body === 'object' && !Array.isArray(req.body)
+      ? req.body.status
+      : undefined;
+    const nextIndex = FLOW.indexOf(requestedStatus);
     if (currentIndex < 0 || nextIndex !== currentIndex + 1) {
       return res.status(400).json({ success: false, message: 'Parcel status must advance by exactly one step' });
     }
-    parcel.status = req.body.status;
+    parcel.status = requestedStatus;
     await parcel.save();
     return res.status(200).json({ success: true, parcel });
   } catch (error) {

@@ -1,5 +1,6 @@
 module.exports = function validateParcel(req, res, next) {
-  const { destinationCity, weightKg, serviceType, originHubId } = req.body;
+  const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+  const { destinationCity, weightKg, serviceType, originHubId } = body;
 
   if (typeof destinationCity !== 'string' || !destinationCity.trim()) {
     return res.status(400).json({ success: false, message: 'destinationCity is required' });

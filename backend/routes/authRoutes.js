@@ -7,7 +7,8 @@ const router = express.Router();
 
 router.post('/register', async (req, res, next) => {
   try {
-    const { name, email, password, phone } = req.body;
+    const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+    const { name, email, password, phone } = body;
     if (typeof name !== 'string' || !name.trim() || typeof email !== 'string' || !email.trim()
       || typeof password !== 'string' || password.length < 8) {
       return res.status(400).json({ success: false, message: 'Name, valid email, and password (min 8 characters) are required' });
@@ -30,7 +31,8 @@ router.post('/register', async (req, res, next) => {
 
 router.post('/login', async (req, res, next) => {
   try {
-    const { email, password } = req.body;
+    const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+    const { email, password } = body;
     if (typeof email !== 'string' || typeof password !== 'string') {
       return res.status(400).json({ success: false, message: 'Email and password are required' });
     }
