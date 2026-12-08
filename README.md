@@ -94,7 +94,7 @@ Keep API instances stateless: store shared state and queued work outside the pro
 
 - Create `[RollNo]_SetA_Report.pdf` and include the build/lazy-load screenshots, the network screenshot, cache timings and averages, and the request-vs-notification console evidence.
 - Test an error mapping (for example, duplicate email returns 409 or invalid schema data returns 400) and include its response in the report.
-- Create the required public repository `itue301-exam-24AIML001-A`; submit its URL and final commit SHA together with the PDF using the faculty Google Form.
+- Create the public repository `itue301-universityexam-24aiml001-A`; submit its URL and final commit SHA together with the PDF using the faculty Google Form.
 - Ensure no `.env` or credentials are committed. The example environment file is safe to commit.
 
 ## Validation commands
